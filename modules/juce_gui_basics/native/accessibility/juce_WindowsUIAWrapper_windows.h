@@ -74,6 +74,13 @@ public:
                                                   : (HRESULT) UIA_E_NOTSUPPORTED;
     }
 
+    JUCE_COMRESULT raiseNotificationEvent (IRawElementProviderSimple* provider, NotificationKind kind,
+                                            NotificationProcessing processing, BSTR text, BSTR activityID)
+    {
+        return uiaRaiseNotificationEvent != nullptr ? uiaRaiseNotificationEvent (provider, kind, processing, text, activityID)
+                                                    : (HRESULT) UIA_E_NOTSUPPORTED;
+    }
+
     BOOL clientsAreListening()
     {
         return uiaClientsAreListening != nullptr ? uiaClientsAreListening()
@@ -149,6 +156,7 @@ private:
     using UiaHostProviderFromHwndFunc                = HRESULT (WINAPI*) (HWND, IRawElementProviderSimple**);
     using UiaRaiseAutomationPropertyChangedEventFunc = HRESULT (WINAPI*) (IRawElementProviderSimple*, PROPERTYID, VARIANT, VARIANT);
     using UiaRaiseAutomationEventFunc                = HRESULT (WINAPI*) (IRawElementProviderSimple*, EVENTID);
+    using UiaRaiseNotificationEventFunc              = decltype (&UiaRaiseNotificationEvent);
     using UiaClientsAreListeningFunc                 = BOOL    (WINAPI*) ();
     using UiaDisconnectProviderFunc                  = HRESULT (WINAPI*) (IRawElementProviderSimple*);
     using UiaDisconnectAllProvidersFunc              = HRESULT (WINAPI*) ();
@@ -161,6 +169,9 @@ private:
     UiaClientsAreListeningFunc                 uiaClientsAreListening                 = getUiaFunction<UiaClientsAreListeningFunc>                 (uiaHandle, "UiaClientsAreListening");
     UiaDisconnectProviderFunc                  uiaDisconnectProvider                  = getUiaFunction<UiaDisconnectProviderFunc>                  (uiaHandle, "UiaDisconnectProvider");
     UiaDisconnectAllProvidersFunc              uiaDisconnectAllProviders              = getUiaFunction<UiaDisconnectAllProvidersFunc>              (uiaHandle, "UiaDisconnectAllProviders");
+
+    // Optional since Windows 10 version 1709 is newer than our minimum deployment target.
+    UiaRaiseNotificationEventFunc uiaRaiseNotificationEvent = getUiaFunction<UiaRaiseNotificationEventFunc> (uiaHandle, "UiaRaiseNotificationEvent");
 
     IRawElementProviderSimple* disconnectingProvider = nullptr;
     bool disconnectingAllProviders = false;

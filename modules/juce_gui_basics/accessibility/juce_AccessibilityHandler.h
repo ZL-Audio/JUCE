@@ -288,7 +288,20 @@ public:
         high
     };
 
+    /** Requests an announcement from this component on the message thread.
+
+        On Windows 10 version 1709 and later, this sends a UI Automation notification
+        to listening accessibility clients. If the component is not showing or
+        notifications are unavailable, the request is ignored.
+
+        On other platforms this delegates to postAnnouncement().
+    */
+    void announce (const String& announcementString, AnnouncementPriority priority) const;
+
     /** Posts an announcement to be made to the user.
+
+        On Windows this uses the system speech synthesiser. To notify a screen
+        reader using the component's UI Automation provider, use announce().
 
         @param announcementString   a localised string containing the announcement to be read out
         @param priority             the appropriate priority level for the announcement

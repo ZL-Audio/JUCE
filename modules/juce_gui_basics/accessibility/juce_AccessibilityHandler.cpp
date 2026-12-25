@@ -401,6 +401,13 @@ void AccessibilityHandler::setNativeChildForComponent (Component& component, voi
     NativeChildHandler::getInstance().setNativeChild (component, nativeChild);
 }
 
+#if ! JUCE_WINDOWS
+void AccessibilityHandler::announce (const String& announcementString, AnnouncementPriority priority) const
+{
+    postAnnouncement (announcementString, priority);
+}
+#endif
+
 #if JUCE_MODULE_AVAILABLE_juce_gui_extra
 void privatePostSystemNotification (const String&, const String&);
 #endif

@@ -295,6 +295,40 @@ void AccessibilityHandler::notifyAccessibilityEvent (AccessibilityEvent eventTyp
         sendAccessibilityAutomationEvent (*this, event);
 }
 
+void AccessibilityHandler::announce (const String& announcementString, AnnouncementPriority priority) const
+{
+    JUCE_ASSERT_MESSAGE_THREAD
+
+    if (announcementString.isEmpty() || ! getComponent().isShowing())
+        return;
+
+    getProviderWithCheckedWrapper (*this, [&] (WindowsUIAWrapper* wrapper, ComSmartPtr<IRawElementProviderSimple>& provider)
+    {
+        if (provider == nullptr)
+            return;
+
+        const auto processing = [priority]
+        {
+            switch (priority)
+            {
+                case AnnouncementPriority::low:    return NotificationProcessing_CurrentThenMostRecent;
+                case AnnouncementPriority::medium: return NotificationProcessing_All;
+                case AnnouncementPriority::high:   return NotificationProcessing_ImportantAll;
+            }
+
+            jassertfalse;
+            return NotificationProcessing_All;
+        }();
+
+        using ScopedBSTR = std::unique_ptr<OLECHAR, decltype (&SysFreeString)>;
+        const ScopedBSTR text { SysAllocString (announcementString.toWideCharPointer()), SysFreeString };
+        const ScopedBSTR activityID { SysAllocString (L"JUCE.Announcement"), SysFreeString };
+
+        if (text != nullptr && activityID != nullptr)
+            wrapper->raiseNotificationEvent (provider, NotificationKind_Other, processing, text.get(), activityID.get());
+    });
+}
+
 struct SpVoiceWrapper final : public DeletedAtShutdown
 {
     SpVoiceWrapper()
